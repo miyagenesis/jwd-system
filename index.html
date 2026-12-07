@@ -2364,6 +2364,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   var persona = ls(function () { return localStorage.getItem(PKEY); }, null);
   var HIDE_P = { cust: 1, 'new': 1, agent: 1, agent2: 1 }; /* お客様・代理店の画面は、トップのログイン枠から入る */
   if (!PERSONAS[persona] || HIDE_P[persona]) persona = 'staff'; /* 総管理者の画面が初期表示。画面切替で各画面を見られる */
+  var qa = ls(function () { return new URLSearchParams(location.search).get('as'); }, null); if (qa && PERSONAS[qa]) persona = qa; /* GitHub版：?as=agent などで代理店の画面を直接開く */
+  function go(home) { if (location.search) location.href = location.pathname + '#' + home; else { location.hash = home; location.reload(); } }
   var store = ls(function () { var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }, null) || fresh();
   function save() { ls(function () { localStorage.setItem(KEY, JSON.stringify(store)); }); }
 
@@ -2414,7 +2416,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   window.JWD_DEMO = {
     persona: persona,
     bar: function () {
-      return '<span class="demo-ctl"><label class="demo-lbl">画面切替<select class="demo-sel" data-demo-select aria-label="画面切替">' + Object.keys(PERSONAS).filter(function (k) { return !HIDE_P[k]; }).map(function (k) {
+      return '<span class="demo-ctl"><label class="demo-lbl">画面切替<select class="demo-sel" data-demo-select aria-label="画面切替">' + Object.keys(PERSONAS).filter(function (k) { return !HIDE_P[k] || k === persona; }).map(function (k) {
         return '<option value="' + k + '"' + (k === persona ? ' selected' : '') + '>' + PERSONAS[k].label + '</option>';
       }).join('') + '</select></label><button type="button" class="demo-reset" data-demo-reset>初期状態に戻す</button></span>';
     }
@@ -2422,7 +2424,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   document.addEventListener('change', function (e) {
     var sel = e.target.closest && e.target.closest('[data-demo-select]'); if (!sel || !PERSONAS[sel.value]) return;
     ls(function () { localStorage.setItem(PKEY, sel.value); });
-    location.hash = PERSONAS[sel.value].home; location.reload();
+    go(PERSONAS[sel.value].home);
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-demo-persona],[data-demo-reset]');
@@ -2434,7 +2436,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }
     var k = b.getAttribute('data-demo-persona');
     ls(function () { localStorage.setItem(PKEY, k); });
-    location.hash = PERSONAS[k].home; location.reload();
+    go(PERSONAS[k].home);
   });
 })();
 
@@ -2583,7 +2585,7 @@ function brand(sub, href){ return '<a class="brand" href="#' + (href || 'lp') + 
 function whoChip(){ var p = S.meProfile; if (!p) return ''; return '<span class="who"><img alt="" src="' + esc(p.avatarUrl) + '"><span data-me-name></span>' + (S.admin ? '<span class="pill s gold">' + ROLES[roleOf(S.uid)][0] + '</span>' : '') + '</span>'; }
 function loginEntry(){
   return '<details class="lg-ag" style="position:relative"><summary class="btn-ghost sm" style="cursor:pointer;list-style:none">代理店の方はこちら ▾</summary><div style="position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:190px;padding:8px;display:flex;flex-direction:column;gap:2px;background:var(--bg-2,#10141B);border:1px solid rgba(var(--wv),.14);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35)">' +
-    '<a href="agent1/" style="padding:11px 14px;border-radius:10px;color:inherit;text-decoration:none">一次代理店の方</a><a href="agent2/" style="padding:11px 14px;border-radius:10px;color:inherit;text-decoration:none">二次代理店の方</a></div></details>' +
+    '<a href="?as=agent#agent" style="padding:11px 14px;border-radius:10px;color:inherit;text-decoration:none">一次代理店の方</a><a href="?as=agent2#agent" style="padding:11px 14px;border-radius:10px;color:inherit;text-decoration:none">二次代理店の方</a></div></details>' +
     '<a class="btn-ghost sm" href="https://jwd-investment.online/">ユーザーの方はこちら</a>';
 }
 function memberHeader(){
